@@ -1,152 +1,180 @@
-(function() {
-  // contextMenus
-  function onCreated() {
-    if (browser.runtime.lastError) {
-      // console.log(`Error: ${browser.runtime.lastError}`);
-    } else {
-      // console.log("Item created successfully");
-    }
-  }
-  function onError(error) {
-    // console.log(`Error: ${error}`);
-  }
+(function () {
+  "use strict";
+
+  const MENU_APPEND = "contextMenu_addmoretexttoclipboard";
+  const MENU_APPEND_WITH_NEWLINE = "contextMenu_addmoretexttoclipboard_withline";
+
+  // True while a clipboard update is in progress. A second trigger during
+  // that window is ignored so two updates cannot overwrite each other.
+  let isAppending = false;
+
   browser.contextMenus.create({
-    id: "contextMenu_addmoretexttoclipboard",
+    id: MENU_APPEND,
     title: "Append",
     contexts: ["selection"]
-  }, onCreated);
+  }).catch(function () {
+    // The menu is created once when the persistent background page loads.
+  });
   browser.contextMenus.create({
-    id: "contextMenu_addmoretexttoclipboard_withline",
+    id: MENU_APPEND_WITH_NEWLINE,
     title: "Append with newline",
     contexts: ["selection"]
-  }, onCreated);
-
-  // main
-  var isApending = false;
-  var isClearing = false;
-  var curData  = "";
-  var copyedText = "";
-  var isWithNewLine = false;
-
-  browser.contextMenus.onClicked.addListener(function(info, tab) {
-    // set input
-    switch (info.menuItemId) {
-    case "contextMenu_addmoretexttoclipboard":
-      isWithNewLine = false;
-      break;
-    case "contextMenu_addmoretexttoclipboard_withline":
-      isWithNewLine = true;
-      break;
-    }
-    copyedText = info.selectionText;
-
-    // main
-    appendText();
+  }).catch(function () {
+    // The menu is created once when the persistent background page loads.
   });
 
-  browser.commands.onCommand.addListener(function(command) {
-       // console.log('Command:', command);
-
-       switch (command) {
-       case "toggle-Append":
-         isWithNewLine = false;
-         break;
-       case "toggle-Append-With-New-Line":
-         isWithNewLine = true;
-         break;
-       }
-
-       browser.tabs.query({currentWindow: true, active: true}).then(
-         function (tabs) {
-           var sending = browser.tabs.sendMessage(tabs[0].id, {text: "selection"});
-           sending.then(response => {
-             if (response.text) {
-               copyedText = response.text;
-               appendText();
-             }
-             else {
-               clearClipboard();
-             }
-
-           }).catch(onError);
-
-         }
-       ).catch(onError);
-
+  browser.contextMenus.onClicked.addListener(function (info) {
+    const withNewLine = info.menuItemId === MENU_APPEND_WITH_NEWLINE;
+    if (info.menuItemId !== MENU_APPEND && !withNewLine) {
+      return;
+    }
+    // Firefox provides the selection here (up to 16,384 characters). The
+    // menu is only shown for a selection, so an empty value is not "clear".
+    if (!info.selectionText) {
+      return;
+    }
+    appendText(info.selectionText, withNewLine);
   });
 
-  function appendText() {
-    // start append
-    isApending = true;
-
-    // create textarea
-    var ta = document.createElement("textarea");
-    ta.setAttribute("id", "appendTextarea")
-    document.body.appendChild(ta);
-
-    ta.focus();
-    if (document.execCommand('paste')) {
-      // console.log("pasted: ", curData);
-      document.execCommand("copy");
+  browser.commands.onCommand.addListener(function (command) {
+    let withNewLine;
+    if (command === "toggle-Append") {
+      withNewLine = false;
+    } else if (command === "toggle-Append-With-New-Line") {
+      withNewLine = true;
+    } else {
+      return;
     }
 
-    // delete textarea
-    ta.parentElement.removeChild(ta);
+    readActiveTabSelection().then(function (selectedText) {
+      // null: the page could not be read (about:, add-ons manager, and so on).
+      // Leave the clipboard alone, matching the old sendMessage failure path.
+      if (selectedText === null) {
+        return;
+      }
+      if (!selectedText) {
+        clearClipboard();
+        return;
+      }
+      appendText(selectedText, withNewLine);
+    });
+  });
 
-    // end append
-    isApending = false;
+  // Injected into the active tab. Must not close over the background page.
+  function getPageSelection() {
+    let selectedString = "";
+    try {
+      const selection = window.getSelection();
+      if (selection) {
+        selectedString = selection.toString();
+      }
+    } catch (e) {
+      selectedString = "";
+    }
+    if (!selectedString && document.activeElement) {
+      try {
+        const active = document.activeElement;
+        // Only a real text field exposes numeric selection offsets. A collapsed
+        // caret (start === end) yields "", which the shortcut treats as "nothing
+        // selected". Elements that merely have a value, such as a <select>, do not.
+        if (typeof active.selectionStart === "number" && typeof active.selectionEnd === "number") {
+          selectedString = active.value.substring(active.selectionStart, active.selectionEnd);
+        }
+      } catch (e) {
+        // The focused element is not an input or textarea.
+      }
+    }
+    return selectedString || "";
   }
 
-  function clearClipboard() {
-    isClearing = true;
-    document.execCommand("copy");
-    isClearing = false;
-
-    browser.notifications.create({
-      "type": "basic",
-      "iconUrl": browser.extension.getURL("icons/icon-addmoretexttoclipboard-64.png"),
-      "title": "AddMoreTextToClipboard",
-      "message": "Clear Clipboard!"
+  function readActiveTabSelection() {
+    return browser.tabs.query({ currentWindow: true, active: true }).then(function (tabs) {
+      const tab = tabs && tabs[0];
+      if (!tab || typeof tab.id !== "number") {
+        return null;
+      }
+      return browser.scripting.executeScript({
+        target: { tabId: tab.id },
+        func: getPageSelection
+      }).then(function (results) {
+        const injected = results && results[0];
+        if (!injected || injected.error || typeof injected.result !== "string") {
+          return null;
+        }
+        return injected.result;
+      });
+    }).catch(function () {
+      return null;
     });
   }
 
-  document.addEventListener('paste', function(e) {
-    if (isApending) {
-      // console.log("fire paste");
-      curData = e.clipboardData.getData("text/plain");
+  function appendText(selectedText, withNewLine) {
+    if (isAppending) {
+      return;
     }
-  });
+    isAppending = true;
 
-  document.addEventListener('copy', function(e) {
-    if (isApending) {
-      // console.log("fire Append");
-      var data = "";
-      if (isWithNewLine) {
-        data = curData + newLine() + copyedText;
-      }
-      else {
-        data = curData + copyedText;
-      }
-      e.clipboardData.setData('text/plain', data);
-      e.preventDefault();
+    // clipboardRead is required: appending means reading the current text
+    // and writing it back with the selection added. The background page is
+    // the secure context where readText()/writeText() work on http and https.
+    let pending;
+    try {
+      pending = navigator.clipboard.readText();
+    } catch (e) {
+      isAppending = false;
+      return;
     }
-    else if(isClearing) {
-      var data = "";
-      e.clipboardData.setData('text/plain', data);
-      e.preventDefault();
-    }
-  });
 
+    pending.then(function (current) {
+      if (typeof current !== "string") {
+        return;
+      }
+      const next = withNewLine ? current + newLine() + selectedText : current + selectedText;
+      return navigator.clipboard.writeText(next);
+    }).catch(function () {
+      // If the read or write fails, leave the clipboard unchanged.
+    }).finally(function () {
+      isAppending = false;
+    });
+  }
+
+  function clearClipboard() {
+    if (isAppending) {
+      return;
+    }
+    isAppending = true;
+
+    let pending;
+    try {
+      pending = navigator.clipboard.writeText("");
+    } catch (e) {
+      isAppending = false;
+      return;
+    }
+
+    pending.then(function () {
+      return browser.notifications.create({
+        type: "basic",
+        iconUrl: browser.runtime.getURL("icons/icon-addmoretexttoclipboard-64.png"),
+        title: "AddMoreTextToClipboard",
+        message: "Clear Clipboard!"
+      });
+    }).catch(function () {
+      // No notification if the clipboard could not be cleared.
+    }).finally(function () {
+      isAppending = false;
+    });
+  }
+
+  // Windows still uses CRLF. macOS has used LF since Mac OS X; the old CR
+  // ("\r") separator moved the cursor to column 0 and the next line
+  // overwrote the previous one.
   function newLine() {
-    var platform = navigator.platform.toLowerCase();
-    if (platform.indexOf('win') != -1) {
-        return "\r\n";
+    const platform = (navigator.platform || "").toLowerCase();
+    const userAgent = (navigator.userAgent || "").toLowerCase();
+    if (platform.indexOf("win") === 0 || userAgent.indexOf("windows") !== -1) {
+      return "\r\n";
     }
-    else if (platform.indexOf('mac') != -1) {
-        return "\r";
-    }
-    else {
-        return "\n";
-    }
+    return "\n";
   }
 })();
