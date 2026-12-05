@@ -2,7 +2,9 @@
 
 Firefox add-on that appends the selected text to the clipboard instead of replacing it.
 
-Version **3.1.0**. The copy on addons.mozilla.org is `3.0.2resigned1` (a re-signed 3.0.2). This repository was still at 3.0.1, so this release moves to 3.1.0.
+Version **3.1.1**. The copy on addons.mozilla.org is `3.0.2resigned1` (a re-signed 3.0.2). This repository was at 3.0.1 until 3.1.0.
+
+3.1.0 never changed the clipboard. `browser.contextMenus.create()` returns the new menu id immediately (a string or number). It does not return a Promise. 3.1.0 called `.catch` on that id, which threw `TypeError: browser.contextMenus.create(...).catch is not a function` and stopped the background script before the menu and the shortcut were wired up. 3.1.1 creates the menus without `.catch`. If creating a menu fails, or if a later clipboard read or write fails, the message is written with `console.error` (about:debugging → Inspect). Clipboard read and write still use `navigator.clipboard`.
 
 Add-on id: `addmoretexttoclipboard@kppk05.sakura.ne.jp`  
 Requires Firefox 142 or newer.
@@ -72,16 +74,19 @@ The add-on does not collect or transmit data. `browser_specific_settings.gecko.d
 From this directory:
 
 ```bash
+node --test
 npx web-ext lint
 ```
 
-`web-ext lint` reports 0 errors and 0 warnings on this version.
+`node --test` loads the background script in Node with a small Firefox stand-in: `contextMenus.create()` returns a number, not a Promise. That is the same mistake that stopped 3.1.0, so the test fails if the script throws while starting or if Append / the shortcut does not update the fake clipboard. `web-ext lint` reports 0 errors and 0 warnings on this version. GitHub Actions runs both on pull requests.
 
 Load an unpacked copy in `about:debugging` → **This Firefox** → **Load Temporary Add-on** → `manifest.json`.
 
 ## 日本語
 
 選択した文字列を、クリップボードの中身を置き換えずに後ろへ足す Firefox アドオンです。
+
+バージョンは **3.1.1** です。3.1.0 は起動の直後に止まっていて、メニューもショートカットもクリップボードを変えませんでした。メニュー登録の戻り値は Promise ではないのに `.catch` を呼んでいたのが原因です。3.1.1 はその呼び出しをやめ、失敗したときは `console.error` に残します。同じ止まり方は `node --test` が検出します。
 
 ### 使い方
 

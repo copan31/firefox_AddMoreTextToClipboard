@@ -8,19 +8,36 @@
   // that window is ignored so two updates cannot overwrite each other.
   let isAppending = false;
 
-  browser.contextMenus.create({
+  // contextMenus.create() returns the new menu id (a string or number) right
+  // away. It does not return a Promise, so .catch() here throws TypeError
+  // and the rest of this script never runs. Pass the optional callback and
+  // read runtime.lastError there. A throw must not skip the listeners below.
+  function onMenuCreated() {
+    if (browser.runtime.lastError) {
+      console.error(
+        "AddMoreTextToClipboard: context menu was not created",
+        browser.runtime.lastError
+      );
+    }
+  }
+
+  function createMenu(createProperties) {
+    try {
+      browser.contextMenus.create(createProperties, onMenuCreated);
+    } catch (e) {
+      console.error("AddMoreTextToClipboard: context menu was not created", e);
+    }
+  }
+
+  createMenu({
     id: MENU_APPEND,
     title: "Append",
     contexts: ["selection"]
-  }).catch(function () {
-    // The menu is created once when the persistent background page loads.
   });
-  browser.contextMenus.create({
+  createMenu({
     id: MENU_APPEND_WITH_NEWLINE,
     title: "Append with newline",
     contexts: ["selection"]
-  }).catch(function () {
-    // The menu is created once when the persistent background page loads.
   });
 
   browser.contextMenus.onClicked.addListener(function (info) {
@@ -121,18 +138,20 @@
     try {
       pending = navigator.clipboard.readText();
     } catch (e) {
+      console.error("AddMoreTextToClipboard: clipboard read failed", e);
       isAppending = false;
       return;
     }
 
     pending.then(function (current) {
       if (typeof current !== "string") {
+        console.error("AddMoreTextToClipboard: clipboard read did not return text", current);
         return;
       }
       const next = withNewLine ? current + newLine() + selectedText : current + selectedText;
       return navigator.clipboard.writeText(next);
-    }).catch(function () {
-      // If the read or write fails, leave the clipboard unchanged.
+    }).catch(function (err) {
+      console.error("AddMoreTextToClipboard: clipboard append failed", err);
     }).finally(function () {
       isAppending = false;
     });
@@ -148,6 +167,7 @@
     try {
       pending = navigator.clipboard.writeText("");
     } catch (e) {
+      console.error("AddMoreTextToClipboard: clipboard clear failed", e);
       isAppending = false;
       return;
     }
@@ -158,9 +178,11 @@
         iconUrl: browser.runtime.getURL("icons/icon-addmoretexttoclipboard-64.png"),
         title: "AddMoreTextToClipboard",
         message: "Clear Clipboard!"
+      }).catch(function (err) {
+        console.error("AddMoreTextToClipboard: notification failed", err);
       });
-    }).catch(function () {
-      // No notification if the clipboard could not be cleared.
+    }).catch(function (err) {
+      console.error("AddMoreTextToClipboard: clipboard clear failed", err);
     }).finally(function () {
       isAppending = false;
     });
