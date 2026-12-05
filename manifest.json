@@ -1,42 +1,41 @@
 {
   "manifest_version": 2,
   "name": "AddMoreTextToClipboard",
-  "version": "3.0.1",
+  "version": "3.1.0",
   "author": "kppk05",
-
   "description": "Append selected text to clipboard.",
-  "homepage_url": "https://addons.mozilla.org/ja/firefox/addon/addmoretexttoclipboard/",
+  "homepage_url": "https://github.com/copan31/firefox_AddMoreTextToClipboard",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "addmoretexttoclipboard@kppk05.sakura.ne.jp",
+      "strict_min_version": "142.0",
+      "data_collection_permissions": {
+        "required": ["none"]
+      }
+    }
+  },
   "icons": {
     "64": "icons/icon-addmoretexttoclipboard-64.png",
     "32": "icons/icon-addmoretexttoclipboard-32.png"
   },
-  "content_scripts": [
-      {
-          "matches": [ "*://*/*" ],
-          "js": [
-            "content-scripts/content-addmoretexttoclipboard.js"
-           ]
-      }
-  ],
   "background": {
     "scripts": [
       "background-scripts/background-addmoretexttoclipboard.js"
     ]
   },
-
   "commands": {
     "toggle-Append": {
       "suggested_key": { "default": "Alt+C" },
       "description": "Append text"
     },
-    "toggle-Append-With-New-Line" : {
+    "toggle-Append-With-New-Line": {
       "suggested_key": { "default": "Alt+Shift+C" },
       "description": "Append text with new line"
     }
   },
-
   "permissions": [
     "activeTab",
+    "scripting",
     "contextMenus",
     "notifications",
     "clipboardWrite",
