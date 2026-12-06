@@ -2,7 +2,9 @@
 
 Firefox add-on that appends the selected text to the clipboard instead of replacing it.
 
-Version **3.1.1**. The copy on addons.mozilla.org is `3.0.2resigned1` (a re-signed 3.0.2). This repository was at 3.0.1 until 3.1.0.
+Version **3.1.2**. The copy on addons.mozilla.org is `3.0.2resigned1` (a re-signed 3.0.2). This repository was at 3.0.1 until 3.1.0.
+
+3.1.2 changes the suggested macOS shortcuts to Control+C and Control+Shift+C. Option+C types a character (ç on a US keyboard), so that key is a poor default. Windows and Linux stay on Alt+C and Alt+Shift+C.
 
 3.1.0 never changed the clipboard. `browser.contextMenus.create()` returns the new menu id immediately (a string or number). It does not return a Promise. 3.1.0 called `.catch` on that id, which threw `TypeError: browser.contextMenus.create(...).catch is not a function` and stopped the background script before the menu and the shortcut were wired up. 3.1.1 creates the menus without `.catch`. If creating a menu fails, or if a later clipboard read or write fails, the message is written with `console.error` (about:debugging → Inspect). Clipboard read and write still use `navigator.clipboard`.
 
@@ -17,10 +19,12 @@ Firefox 142 is the floor because `data_collection_permissions` must be declared 
 
 1. Select text (in the page, or inside a text field).
 2. Append it:
-   - **Alt+C** (Windows/Linux) or **Option+C** (macOS) — append
-   - **Alt+Shift+C** or **Option+Shift+C** — append on a new line
+   - **Alt+C** (Windows/Linux) or **Control+C** (macOS) — append
+   - **Alt+Shift+C** (Windows/Linux) or **Control+Shift+C** (macOS) — append on a new line
    - Context menu **Append** / **Append with newline**
 3. To clear the clipboard, press either shortcut while nothing is selected. The add-on writes an empty clipboard and shows a notification, "Clear Clipboard!".
+
+On macOS the defaults are now Control+C and Control+Shift+C, because Option+C types a character like ç. Shortcuts can be changed via `about:addons` > gear > **Manage Extension Shortcuts**.
 
 The context menu is only offered when something is selected, so it does not clear the clipboard.
 
@@ -86,16 +90,18 @@ Load an unpacked copy in `about:debugging` → **This Firefox** → **Load Tempo
 
 選択した文字列を、クリップボードの中身を置き換えずに後ろへ足す Firefox アドオンです。
 
-バージョンは **3.1.1** です。3.1.0 は起動の直後に止まっていて、メニューもショートカットもクリップボードを変えませんでした。メニュー登録の戻り値は Promise ではないのに `.catch` を呼んでいたのが原因です。3.1.1 はその呼び出しをやめ、失敗したときは `console.error` に残します。同じ止まり方は `node --test` が検出します。
+バージョンは **3.1.2** です。3.1.2 は macOS の既定ショートカットを Control+C と Control+Shift+C に変更しました。Option+C は ç のような文字入力になるためです。3.1.0 は起動の直後に止まっていて、メニューもショートカットもクリップボードを変えませんでした。メニュー登録の戻り値は Promise ではないのに `.catch` を呼んでいたのが原因です。3.1.1 はその呼び出しをやめ、失敗したときは `console.error` に残します。同じ止まり方は `node --test` が検出します。
 
 ### 使い方
 
 1. ページ上、またはテキスト欄の文字列を選択します。
 2. 次のいずれかで追加します。
-   - **Alt+C**（Windows / Linux）または **Option+C**（macOS）: そのまま追加
-   - **Alt+Shift+C** または **Option+Shift+C**: 改行してから追加
+   - **Alt+C**（Windows / Linux）または **Control+C**（macOS）: そのまま追加
+   - **Alt+Shift+C**（Windows / Linux）または **Control+Shift+C**（macOS）: 改行してから追加
    - 右クリックメニューの **Append** / **Append with newline**
 3. 何も選択していないときにショートカットを押すと、クリップボードを空にして "Clear Clipboard!" と通知します。メニューは選択があるときだけ出るので、メニューからは消去しません。
+
+macOS の既定は Control+C と Control+Shift+C です。Option+C は ç のような文字入力になるためです。ショートカットは about:addons > 歯車 > **Manage Extension Shortcuts** から変更できます。
 
 ### 権限
 

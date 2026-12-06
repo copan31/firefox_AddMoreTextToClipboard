@@ -1,7 +1,7 @@
 {
   "manifest_version": 2,
   "name": "AddMoreTextToClipboard",
-  "version": "3.1.1",
+  "version": "3.1.2",
   "author": "kppk05",
   "description": "Append selected text to clipboard.",
   "homepage_url": "https://github.com/copan31/firefox_AddMoreTextToClipboard",
@@ -25,11 +25,11 @@
   },
   "commands": {
     "toggle-Append": {
-      "suggested_key": { "default": "Alt+C" },
+      "suggested_key": { "default": "Alt+C", "mac": "MacCtrl+C" },
       "description": "Append text"
     },
     "toggle-Append-With-New-Line": {
-      "suggested_key": { "default": "Alt+Shift+C" },
+      "suggested_key": { "default": "Alt+Shift+C", "mac": "MacCtrl+Shift+C" },
       "description": "Append text with new line"
     }
   },
