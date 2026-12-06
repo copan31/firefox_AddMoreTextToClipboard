@@ -28,6 +28,10 @@ const MANIFEST_PATH = path.join(__dirname, "..", "manifest.json");
 test("manifest keeps Alt shortcuts and suggests MacCtrl on macOS", () => {
   const manifest = JSON.parse(fs.readFileSync(MANIFEST_PATH, "utf8"));
   assert.equal(manifest.version, "3.1.2");
+  assert.equal(
+    manifest.browser_specific_settings.gecko.id,
+    "addmoretexttoclipboard@copan31.github.io"
+  );
   assert.deepEqual(manifest.commands["toggle-Append"].suggested_key, {
     default: "Alt+C",
     mac: "MacCtrl+C"

@@ -2,16 +2,22 @@
 
 Firefox add-on that appends the selected text to the clipboard instead of replacing it.
 
+This is a new AMO listing, re-published from a new account because the old AMO account became inaccessible. The add-on id changed from `addmoretexttoclipboard@kppk05.sakura.ne.jp` to `addmoretexttoclipboard@copan31.github.io`. Users of the old listing should install this one. Settings and shortcuts do not carry over automatically.
+
+Firefox Add-ons: (link added after publication)
+
+Previous listing: https://addons.mozilla.org/firefox/addon/addmoretexttoclipboard/
+
 Version **3.1.2**. The copy on addons.mozilla.org is `3.0.2resigned1` (a re-signed 3.0.2). This repository was at 3.0.1 until 3.1.0.
 
 3.1.2 changes the suggested macOS shortcuts to Control+C and Control+Shift+C. Option+C types a character (ç on a US keyboard), so that key is a poor default. Windows and Linux stay on Alt+C and Alt+Shift+C.
 
 3.1.0 never changed the clipboard. `browser.contextMenus.create()` returns the new menu id immediately (a string or number). It does not return a Promise. 3.1.0 called `.catch` on that id, which threw `TypeError: browser.contextMenus.create(...).catch is not a function` and stopped the background script before the menu and the shortcut were wired up. 3.1.1 creates the menus without `.catch`. If creating a menu fails, or if a later clipboard read or write fails, the message is written with `console.error` (about:debugging → Inspect). Clipboard read and write still use `navigator.clipboard`.
 
-Add-on id: `addmoretexttoclipboard@kppk05.sakura.ne.jp`  
+Add-on id: `addmoretexttoclipboard@copan31.github.io`  
 Requires Firefox 142 or newer.
 
-`homepage_url` is the GitHub repository. `web-ext lint` rejects an addons.mozilla.org address there (`RESTRICTED_HOMEPAGE_URL`); the 3.0.1 manifest used that address, so `npx web-ext lint` already failed before these changes. The public listing remains [AddMoreTextToClipboard on AMO](https://addons.mozilla.org/firefox/addon/addmoretexttoclipboard/).
+`homepage_url` is the GitHub repository. `web-ext lint` rejects an addons.mozilla.org address there (`RESTRICTED_HOMEPAGE_URL`); the 3.0.1 manifest used that address, so `npx web-ext lint` already failed before these changes. The previous listing is [AddMoreTextToClipboard on AMO](https://addons.mozilla.org/firefox/addon/addmoretexttoclipboard/).
 
 Firefox 142 is the floor because `data_collection_permissions` must be declared for current AMO submissions, and the linter checks that key against Firefox for Android 142 even when the add-on does not set `gecko_android`. There is no `gecko_android` key, so AMO keeps this desktop-only: the shortcut and the context menu are desktop UI, and the last signed build was not offered on modern Firefox for Android. `scripting.executeScript()` itself has been available to Manifest V2 since Firefox 102.
 
@@ -90,6 +96,12 @@ Load an unpacked copy in `about:debugging` → **This Firefox** → **Load Tempo
 
 選択した文字列を、クリップボードの中身を置き換えずに後ろへ足す Firefox アドオンです。
 
+これは新しい AMO 掲載です。旧 AMO アカウントにアクセスできなくなったため、新しいアカウントから再公開します。アドオン ID は `addmoretexttoclipboard@kppk05.sakura.ne.jp` から `addmoretexttoclipboard@copan31.github.io` に変わりました。旧掲載を使っている場合は、こちらをインストールしてください。設定とショートカットは自動では引き継がれません。
+
+Firefox Add-ons: (link added after publication)
+
+以前の掲載: https://addons.mozilla.org/firefox/addon/addmoretexttoclipboard/
+
 バージョンは **3.1.2** です。3.1.2 は macOS の既定ショートカットを Control+C と Control+Shift+C に変更しました。Option+C は ç のような文字入力になるためです。3.1.0 は起動の直後に止まっていて、メニューもショートカットもクリップボードを変えませんでした。メニュー登録の戻り値は Promise ではないのに `.catch` を呼んでいたのが原因です。3.1.1 はその呼び出しをやめ、失敗したときは `console.error` に残します。同じ止まり方は `node --test` が検出します。
 
 ### 使い方
@@ -113,7 +125,7 @@ macOS の既定は Control+C と Control+Shift+C です。Option+C は ç のよ
 
 対応バージョンは Firefox 142 以降です。`data_collection_permissions` を現在の AMO 向けに書くと、Android 向けキーを置かなくてもリンターが Firefox for Android 142 を基準に確認するためです。`gecko_android` は置いていません。ショートカットとコンテキストメニューはデスクトップ向けで、署名済みの直前の版も新しい Firefox for Android には出ていませんでした。`scripting.executeScript()` 自体は Manifest V2 の Firefox 102 から使えます。
 
-`homepage_url` は GitHub リポジトリです。addons.mozilla.org をホームページにすると `web-ext lint` が `RESTRICTED_HOMEPAGE_URL` で失敗します。3.0.1 のマニフェストも同じ URL だったため、変更前から lint はエラーになります。公開ページは https://addons.mozilla.org/firefox/addon/addmoretexttoclipboard/ です。
+`homepage_url` は GitHub リポジトリです。addons.mozilla.org をホームページにすると `web-ext lint` が `RESTRICTED_HOMEPAGE_URL` で失敗します。3.0.1 のマニフェストも同じ URL だったため、変更前から lint はエラーになります。以前の掲載は https://addons.mozilla.org/firefox/addon/addmoretexttoclipboard/ です。
 
 クリップボード API は安全なコンテキストでしか動きません。`http:` ページのコンテンツスクリプトからは使えないので、読み書きは `moz-extension:` のバックグラウンドページで行います。
 
