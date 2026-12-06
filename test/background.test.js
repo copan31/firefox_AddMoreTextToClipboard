@@ -23,6 +23,20 @@ const SCRIPT = fs.readFileSync(SCRIPT_PATH, "utf8");
 
 const MENU_APPEND = "contextMenu_addmoretexttoclipboard";
 const MENU_APPEND_WITH_NEWLINE = "contextMenu_addmoretexttoclipboard_withline";
+const MANIFEST_PATH = path.join(__dirname, "..", "manifest.json");
+
+test("manifest keeps Alt shortcuts and suggests MacCtrl on macOS", () => {
+  const manifest = JSON.parse(fs.readFileSync(MANIFEST_PATH, "utf8"));
+  assert.equal(manifest.version, "3.1.2");
+  assert.deepEqual(manifest.commands["toggle-Append"].suggested_key, {
+    default: "Alt+C",
+    mac: "MacCtrl+C"
+  });
+  assert.deepEqual(manifest.commands["toggle-Append-With-New-Line"].suggested_key, {
+    default: "Alt+Shift+C",
+    mac: "MacCtrl+Shift+C"
+  });
+});
 
 function settle() {
   return new Promise((resolve) => {
