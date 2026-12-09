@@ -4,7 +4,7 @@ Firefox add-on that appends the selected text to the clipboard instead of replac
 
 This is a new AMO listing, re-published from a new account because the old AMO account became inaccessible. The add-on id changed from `addmoretexttoclipboard@kppk05.sakura.ne.jp` to `addmoretexttoclipboard@copan31.github.io`. Users of the old listing should install this one. Settings and shortcuts do not carry over automatically.
 
-Firefox Add-ons: (link added after publication)
+Firefox Add-ons: https://addons.mozilla.org/ja/firefox/addon/addmoretexttoclipboard-copan31/
 
 Previous listing: https://addons.mozilla.org/firefox/addon/addmoretexttoclipboard/
 
@@ -98,7 +98,7 @@ Load an unpacked copy in `about:debugging` → **This Firefox** → **Load Tempo
 
 これは新しい AMO 掲載です。旧 AMO アカウントにアクセスできなくなったため、新しいアカウントから再公開します。アドオン ID は `addmoretexttoclipboard@kppk05.sakura.ne.jp` から `addmoretexttoclipboard@copan31.github.io` に変わりました。旧掲載を使っている場合は、こちらをインストールしてください。設定とショートカットは自動では引き継がれません。
 
-Firefox Add-ons: (link added after publication)
+Firefox Add-ons: https://addons.mozilla.org/ja/firefox/addon/addmoretexttoclipboard-copan31/
 
 以前の掲載: https://addons.mozilla.org/firefox/addon/addmoretexttoclipboard/
 
